@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { getAdmin, adminError, readBody, sameOrigin } from '@/lib/admin';
 import { projectSchema } from '@/lib/project-schema';
 export async function GET() {
@@ -33,6 +34,7 @@ export async function POST(request: NextRequest) {
         error.code === '23505' ? 'That project URL already exists.' : 'Could not save project.',
         error.code === '23505' ? 409 : 503,
       );
+    revalidateTag('projects', 'max');
     return NextResponse.json({ saved: true }, { status: 201 });
   } catch {
     return adminError('Could not read project.');
@@ -46,5 +48,6 @@ export async function DELETE(request: NextRequest) {
   if (!slug || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return adminError('Invalid project URL.');
   const { error } = await admin.db.from('portfolio_projects').delete().eq('slug', slug);
   if (error) return adminError('Could not remove project.', 503);
+  revalidateTag('projects', 'max');
   return NextResponse.json({ removed: true });
 }

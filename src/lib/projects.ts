@@ -1,12 +1,12 @@
 import 'server-only';
 import { cache } from 'react';
 import { projects } from './content';
-import { supabase, supabaseConfigured } from './supabase';
+import { publicSupabase, supabaseConfigured } from './supabase';
 import { projectSchema, type PortfolioProject } from './project-schema';
 export const publishedProjects = cache(async (): Promise<PortfolioProject[]> => {
   if (!supabaseConfigured()) return projects.map((p) => projectSchema.parse(p));
   try {
-    const { data, error, status } = await supabase()
+    const { data, error, status } = await publicSupabase(['projects'])
       .from('portfolio_projects')
       .select('data')
       .order('created_at');

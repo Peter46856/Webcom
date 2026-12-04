@@ -2,7 +2,9 @@ import { test, expect } from '@playwright/test';
 
 test('home architecture explorer changes with user selection', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Complex systems.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Software & network infrastructure',
+  );
   const networks = page.getByRole('button', { name: 'Networks', exact: true });
   await networks.click();
   await expect(networks).toHaveAttribute('aria-pressed', 'true');

@@ -1,7 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { getPosts, getPost } from './blog';
-import { supabase, supabaseConfigured } from './supabase';
+import { publicSupabase, supabaseConfigured } from './supabase';
 export type PublishedArticle = {
   slug: string;
   title: string;
@@ -20,7 +20,7 @@ export const publishedPosts = cache(async () => {
   }));
   if (!supabaseConfigured()) return local;
   try {
-    const { data, error } = await supabase()
+    const { data, error } = await publicSupabase(['blog-posts'])
       .from('blog_posts')
       .select('slug,title,description,category,content,published_at')
       .eq('status', 'published')

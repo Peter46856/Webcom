@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { supabase, supabaseConfigured } from './supabase';
+import { publicSupabase, supabaseConfigured } from './supabase';
 import { defaultPackages } from './pricing-defaults';
 import { pricingSchema, type PricingPackage } from './pricing-schema';
 export const publishedPricing = cache(
@@ -8,7 +8,7 @@ export const publishedPricing = cache(
     if (!supabaseConfigured())
       return { packages: defaultPackages.filter((p) => p.published), unavailable: false };
     try {
-      const { data, error } = await supabase()
+      const { data, error } = await publicSupabase(['pricing'])
         .from('pricing_packages')
         .select('*')
         .eq('published', true)

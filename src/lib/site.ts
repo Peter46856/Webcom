@@ -1,8 +1,14 @@
+const isProduction = process.env.NODE_ENV === 'production';
+const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL;
+
+// A localhost value must never leak into production canonicals, sitemaps, or
+// social cards if an environment variable is copied from a local .env file.
 const rawSiteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.NODE_ENV === 'production'
-    ? 'https://www.webcom.website'
-    : 'http://localhost:3000');
+  configuredUrl && !(isProduction && /localhost|127\.0\.0\.1/i.test(configuredUrl))
+    ? configuredUrl
+    : isProduction
+      ? 'https://www.webcom.website'
+      : 'http://localhost:3000';
 
 // Remove any trailing slash so new URL('/services', site.url) stays clean
 const normalizedSiteUrl = rawSiteUrl.replace(/\/+$/, '');

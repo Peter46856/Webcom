@@ -12,6 +12,13 @@ import { CaseDepth } from '@/components/case-depth';
 
 export const revalidate = 3600; // Cache project detail pages and refresh every hour
 
+// Prerender every published case study at build time so the first visitor
+// does not wait for content to be generated on demand.
+export async function generateStaticParams() {
+  const projects = await publishedProjects();
+  return projects.map(({ slug }) => ({ slug }));
+}
+
 async function getProjectBySlug(slug: string) {
   const projects = await publishedProjects();
   const index = projects.findIndex((item) => item.slug === slug);

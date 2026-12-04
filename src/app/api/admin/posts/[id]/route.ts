@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { getAdmin, adminError, readBody, sameOrigin } from '@/lib/admin';
 import { blogSchema } from '@/lib/blog-schema';
 import { getPosts } from '@/lib/blog';
@@ -21,7 +22,9 @@ async function mutate(
       .select('id')
       .maybeSingle();
     if (error) return adminError('Could not delete post.', 503);
-    return data ? NextResponse.json({ ok: true }) : adminError('Post not found.', 404);
+    if (!data) return adminError('Post not found.', 404);
+    revalidateTag('blog-posts', 'max');
+    return NextResponse.json({ ok: true });
   }
   try {
     const parsed = blogSchema.safeParse(await readBody(request));
@@ -42,7 +45,9 @@ async function mutate(
         error.code === '23505' ? 'That slug already exists.' : 'Could not save post.',
         error.code === '23505' ? 409 : 503,
       );
-    return data ? NextResponse.json({ post: data }) : adminError('Post not found.', 404);
+    if (!data) return adminError('Post not found.', 404);
+    revalidateTag('blog-posts', 'max');
+    return NextResponse.json({ post: data });
   } catch {
     return adminError('Post could not be read.');
   }

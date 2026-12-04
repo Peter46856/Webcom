@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { getAdmin, adminError, readBody, sameOrigin } from '@/lib/admin';
 import { blogSchema } from '@/lib/blog-schema';
 import { getPosts } from '@/lib/blog';
@@ -34,6 +35,7 @@ export async function POST(request: NextRequest) {
         error.code === '23505' ? 'That slug already exists.' : 'Post could not be saved.',
         error.code === '23505' ? 409 : 503,
       );
+    revalidateTag('blog-posts', 'max');
     return NextResponse.json({ post: data }, { status: 201 });
   } catch {
     return adminError('Post could not be read.');

@@ -2,13 +2,20 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MDXRemote } from 'next-mdx-remote/rsc';
-import { publishedPost } from '@/lib/published-blog';
+import { publishedPost, publishedPosts } from '@/lib/published-blog';
 import { site } from '@/lib/site';
 import { Markdown } from '@/components/markdown';
 import { articleHeadings, headingId } from '@/lib/headings';
 import { CTA } from '@/components/shared';
 
 export const revalidate = 3600; // Cache compiled MDX/Markdown articles and refresh every hour
+
+// Prerender every published article at build time so the first visitor does
+// not wait for content to be generated on demand.
+export async function generateStaticParams() {
+  const posts = await publishedPosts();
+  return posts.map(({ slug }) => ({ slug }));
+}
 
 export async function generateMetadata({
   params,

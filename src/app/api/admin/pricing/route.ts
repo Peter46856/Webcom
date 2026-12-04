@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { getAdmin, adminError, readBody, sameOrigin } from '@/lib/admin';
 import { pricingSchema } from '@/lib/pricing-schema';
 const headers = { 'Cache-Control': 'no-store' };
@@ -34,6 +35,7 @@ async function save(request: NextRequest, update: boolean) {
         error.code === '23505' ? 409 : 503,
       );
     if (!data) return adminError('Package no longer exists. Refresh the list.', 404);
+    revalidateTag('pricing', 'max');
     return NextResponse.json({ saved: true }, { status: update ? 200 : 201, headers });
   } catch {
     return adminError('Could not read package data.');
@@ -59,5 +61,6 @@ export async function DELETE(request: NextRequest) {
     .maybeSingle();
   if (error) return adminError('Could not delete package.', 503);
   if (!data) return adminError('Package not found.', 404);
+  revalidateTag('pricing', 'max');
   return NextResponse.json({ removed: true }, { headers });
 }
